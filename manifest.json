@@ -1,0 +1,31 @@
+{
+  "name": "Recordatorios: vistazo de hoy",
+  "short_name": "Vistazo",
+  "description": "Recordatorios con fecha y en mente, sincronizados entre dispositivos.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
+  "categories": [
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20fill%3D%27%23F4F1EA%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke-width%3D%2724%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M96%20350h320%27%20stroke%3D%27%2316171A%27%2F%3E%3Cpath%20d%3D%27M156%20350a100%20100%200%200%201%20200%200%27%20stroke%3D%27%23C84B31%27%2F%3E%3Cpath%20d%3D%27M256%20176v44M150%20222l28%2028M362%20222l-28%2028%27%20stroke%3D%27%23C84B31%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20fill%3D%27%23F4F1EA%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke-width%3D%2724%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M96%20350h320%27%20stroke%3D%27%2316171A%27%2F%3E%3Cpath%20d%3D%27M156%20350a100%20100%200%200%201%20200%200%27%20stroke%3D%27%23C84B31%27%2F%3E%3Cpath%20d%3D%27M256%20176v44M150%20222l28%2028M362%20222l-28%2028%27%20stroke%3D%27%23C84B31%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
