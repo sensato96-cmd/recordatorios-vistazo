@@ -1,4 +1,4 @@
-var VERSION = "vistazo-v1";
+var VERSION = "vistazo-v2";
 var SHELL = ["./", "./index.html", "./manifest.json"];
 var STATIC_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
