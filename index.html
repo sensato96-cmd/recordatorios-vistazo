@@ -310,6 +310,7 @@ h1{background:linear-gradient(110deg,var(--ink) 25%,var(--acc) 62%,var(--acc2) 8
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="./viajes.css">
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="dotgrid"></div><i class="gl gl1"></i><i class="gl gl2"></i><div class="orbit" id="orbit"></div><div class="veil"></div></div>
@@ -945,8 +946,8 @@ async function doOut(){
   state.items=[];state.sigs={};saveLocal();renderAll(true);
 }
 function onUser(u){
-  if(u&&(!user||user.id!==u.id)){user=u;uiAuth();amsg("");sync();}
-  else if(!u&&user){user=null;if(chan){sb.removeChannel(chan);chan=null;}uiAuth();setStat("local");}
+  if(u&&(!user||user.id!==u.id)){user=u;uiAuth();amsg("");sync();document.dispatchEvent(new CustomEvent("vistazo:user"));}
+  else if(!u&&user){user=null;if(chan){sb.removeChannel(chan);chan=null;}uiAuth();setStat("local");document.dispatchEvent(new CustomEvent("vistazo:user"));}
 }
 function initSync(){
   if(!sb)return;
@@ -978,7 +979,24 @@ var ICON="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><r
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}
 
 syncCtl();mark($("#npr"),"p",npr);renderAll(true);initSync();
+/* Puente para viajes.js: acceso a Supabase, a la sesión y a crear recordatorios */
+window.VISTAZO={
+  get sb(){return sb;},
+  get user(){return user;},
+  addReminders:function(list){
+    var n=0;
+    (list||[]).forEach(function(r){
+      var t=String(r&&r.title||"").trim().slice(0,500);if(!t)return;
+      var d=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:"",tm=/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time||"")?r.time:"";
+      var subs=(Array.isArray(r.subs)?r.subs:[]).map(function(s){return [String(s).slice(0,200),false];});
+      state.items.push(mk(t,d,tm,PR[r.prio]?r.prio:"media",CATS.indexOf(r.cat)>=0?r.cat:"Personal",subs,false,false));n++;
+    });
+    if(n){save();renderAll(false);}
+    return n;
+  }
+};
 })();
 </script>
+<script src="./viajes.js"></script>
 </body>
 </html>
