@@ -131,27 +131,32 @@ body.has3d .orbit{display:none}
 @keyframes leaf1{to{transform:translateZ(230px) rotateZ(-8deg) rotateY(10deg) translateY(16px)}}
 @keyframes leaf2{to{transform:translateZ(340px) rotateZ(20deg) rotateX(8deg) translateY(-18px)}}
 
-/* Ciudades con profundidad */
-.floor{position:absolute;left:-60%;width:220%;top:61%;height:230%;transform-origin:50% 0;transform:rotateX(80deg);
-  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 15%,transparent) 0 1px,transparent 1px 96px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 15%,transparent) 0 1px,transparent 1px 96px);
-  -webkit-mask-image:linear-gradient(transparent,#000 14%,transparent 82%);mask-image:linear-gradient(transparent,#000 14%,transparent 82%)}
-.cp{position:absolute;left:50%;top:50%;opacity:var(--o,.4);color:var(--ink)}
-.cp svg{display:block;width:100%;height:auto;overflow:visible;fill:var(--ink);animation:cpf 16s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
-.cp::after{content:"";position:absolute;left:-4%;right:-4%;top:58%;bottom:-2%;background:linear-gradient(transparent,var(--bg) 92%);pointer-events:none}
-@keyframes cpf{to{transform:translateY(-7px)}}
-.cl{position:absolute;left:3%;bottom:-.2em;z-index:1;font-size:clamp(9px,1.05vw,13px);letter-spacing:.32em;color:var(--ink);opacity:.8}
+/* Mapa del mundo en relieve con profundidad 3D */
+.mapw{--tilt:48deg;position:absolute;left:50%;top:56%;width:var(--mw,1400px);height:calc(var(--mw,1400px)/2);margin:calc(var(--mw,1400px)/-4) 0 0 calc(var(--mw,1400px)/-2);
+  transform-style:preserve-3d;transform:translateZ(-240px) rotateX(var(--tilt)) rotateZ(-3deg);animation:mapd 22s ease-in-out infinite alternate}
+@keyframes mapd{to{transform:translateZ(-190px) rotateX(var(--tilt)) rotateZ(-1deg) translateY(-1.5%)}}
+.mapimg{position:absolute;inset:0;border-radius:20px;background:url(./viajes-mapa.webp) center/100% 100% no-repeat;opacity:.9;
+  -webkit-mask-image:radial-gradient(ellipse 64% 68% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 64% 68% at 50% 50%,#000 58%,transparent 100%)}
+:root[data-theme="light"] .mapimg{opacity:.62}
+.mapimg.back{transform:translateZ(-70px) scale(1.06);filter:blur(10px);opacity:.45}
+.pin{position:absolute;width:0;height:0;transform-origin:0 0;transform:rotateX(calc(var(--tilt)*-1))}
+.pin b{position:absolute;left:-1px;bottom:0;width:2px;height:clamp(26px,4vw,52px);background:linear-gradient(#fff,transparent)}
+.pin b::before{content:"";position:absolute;left:50%;top:-5px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 16px 4px var(--acc);animation:pin 2.8s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes pin{to{box-shadow:0 0 0 7px rgba(255,255,255,.08),0 0 26px 8px var(--acc)}}
+.pin span{position:absolute;left:10px;bottom:clamp(26px,4vw,52px);transform:translateY(50%);font-size:clamp(9px,.9vw,12px);letter-spacing:.2em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);white-space:nowrap}
+.arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.arc path{fill:none;stroke:#ffe3b0;stroke-width:1.6;stroke-dasharray:3 9;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7;animation:dash 40s linear infinite}
+.arc .jet{fill:#fff;stroke:none;opacity:.95}
+@keyframes dash{to{stroke-dashoffset:-240}}
 .cloud{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:calc(var(--w)*.22);border-radius:50%;background:color-mix(in srgb,var(--ink) 9%,transparent);filter:blur(26px);transform:translateZ(var(--z));animation:cloud var(--d) ease-in-out infinite alternate}
 @keyframes cloud{to{transform:translate3d(8vw,0,var(--z))}}
-.arc{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(-140px)}
-.arc path{fill:none;stroke:var(--sec);stroke-width:1.6;stroke-dasharray:3 9;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.6;animation:dash 40s linear infinite}
-.arc .jet{fill:var(--sec);stroke:none;opacity:.9}
-@keyframes dash{to{stroke-dashoffset:-240}}
 
 @media (max-width:700px){
   .alm{left:52%;top:46%;opacity:.55}
   .al-leaf.l1,.al-leaf.l2{display:none}
+  .pin span{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .stage,.alm,.al-leaf,.dust,.cp svg,.cloud,.arc path{animation:none!important;transition:none}
+  .stage,.alm,.al-leaf,.dust,.mapw,.pin b::before,.cloud,.arc path{animation:none!important;transition:none}
   .tc-detail.in{animation:none}
 }

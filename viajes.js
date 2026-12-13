@@ -522,38 +522,13 @@ function almHTML() {
     '<div class="al-sheet"><div class="al-frame"><div class="al-kick">Almanaque · Año ' + y + '</div><div class="al-month">' + MES[m] + '</div><div class="al-day">' + d.getDate() + '</div><div class="al-wd">' + DIA[d.getDay()] + '</div><div class="al-orn">✦ ✦ ✦</div><div class="al-grid">' + g + '</div><div class="al-prov">' + REFRANES[doy % REFRANES.length] + "</div></div></div>" +
     '<div class="al-seal">A</div><div class="al-leaf l1"></div><div class="al-leaf l2"></div></div>';
 }
-function svg(inner) { return '<svg viewBox="0 0 400 260" aria-hidden="true" focusable="false">' + inner + '<rect x="0" y="250" width="400" height="10"/></svg>'; }
-function bld(list) { return list.map(function (b) { return '<rect x="' + b[0] + '" y="' + (250 - b[2]) + '" width="' + b[1] + '" height="' + b[2] + '"/>'; }).join(""); }
-var CITIES = [
-  { id: "tokio", n: "TOKIO", sx: -30, by: 10, sw: 50, z: -1000, o: 0.3, d: "-2s", fn: function () {
-    return svg('<path d="M20 250L150 112Q168 96 186 112L316 250Z"/><path fill="var(--bg)" opacity=".45" d="M150 112Q168 96 186 112L196 124 178 120 168 131 158 119 142 128Z"/>' +
-      '<path d="M300 40L303 78 311 130 326 190 342 250 322 250 312 222Q300 208 288 222L278 250 258 250 274 190 289 130 297 78Z"/><rect x="286" y="134" width="28" height="6"/><rect x="294" y="82" width="12" height="4"/><rect x="299" y="6" width="2" height="34"/>' +
-      bld([[0, 30, 40], [30, 24, 64], [54, 36, 50], [350, 26, 70], [376, 24, 46]])); } },
-  { id: "nueva-york", n: "NUEVA YORK", sx: 30, by: 10, sw: 50, z: -950, o: 0.32, d: "-6s", fn: function () {
-    return svg(bld([[0, 30, 90], [30, 26, 120], [56, 36, 100], [96, 30, 140], [126, 28, 104], [300, 34, 110], [334, 28, 150], [362, 38, 96], [160, 80, 70]]) +
-      '<rect x="172" y="140" width="56" height="110"/><rect x="180" y="112" width="40" height="28"/><rect x="188" y="92" width="24" height="20"/><rect x="194" y="72" width="12" height="20"/><rect x="198" y="34" width="4" height="38"/><path d="M96 110l15-30 15 30z"/>'); } },
-  { id: "roma", n: "ROMA", sx: -46, by: 20, sw: 40, z: -560, o: 0.42, d: "-4s", fn: function () {
-    var a = ""; for (var r = 0; r < 3; r++) for (var i = 0; i < 14; i++) { var x = 50 + i * 22, y = 160 + r * 28; a += '<path d="M' + x + " " + (y + 14) + "V" + (y + 6) + "A5 5 0 0 1 " + (x + 10) + " " + (y + 6) + "V" + (y + 14) + 'Z" fill="#000"/>'; }
-    return svg('<mask id="mk-rm"><rect width="400" height="260" fill="#fff"/>' + a + '</mask><path mask="url(#mk-rm)" d="M34 250V176Q34 152 70 148H330Q366 152 366 176V250Z"/>' +
-      '<rect x="11" y="214" width="3" height="36"/><ellipse cx="12" cy="212" rx="18" ry="7"/><rect x="386" y="220" width="3" height="30"/><ellipse cx="387" cy="218" rx="14" ry="6"/>'); } },
-  { id: "londres", n: "LONDRES", sx: 46, by: 20, sw: 40, z: -520, o: 0.42, d: "-9s", fn: function () {
-    var sp = "", cb = ""; for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, cx = 84 + Math.cos(a) * 64, cy = 170 + Math.sin(a) * 64; sp += '<line x1="84" y1="170" x2="' + cx.toFixed(1) + '" y2="' + cy.toFixed(1) + '"/>'; cb += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" fill="currentColor" stroke="none"/>'; }
-    return svg('<mask id="mk-ld"><rect width="400" height="260" fill="#fff"/><circle cx="260" cy="150" r="10" fill="#000"/></mask>' +
-      '<g mask="url(#mk-ld)"><rect x="244" y="120" width="32" height="130"/><rect x="240" y="116" width="40" height="34"/><rect x="244" y="98" width="32" height="18"/><path d="M244 98L260 52 276 98Z"/></g>' +
-      '<rect x="284" y="208" width="104" height="42"/><path d="M296 208l6-22 6 22zM326 208l6-18 6 18zM356 208l6-22 6 22z"/>' +
-      '<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="84" cy="170" r="64"/>' + sp + '<path d="M84 170L56 250M84 170L112 250"/></g>' + cb); } },
-  { id: "paris", n: "PARÍS", sx: -18, by: 30, sw: 36, z: -260, o: 0.6, d: "-3s", fn: function () {
-    return svg('<path d="M200 8L203 36 206 70 212 112 222 150 236 196 256 250 236 250 224 222Q200 196 176 222L164 250 144 250 164 196 178 150 188 112 194 70 197 36Z"/><rect x="160" y="198" width="80" height="5"/><rect x="176" y="152" width="48" height="5"/><rect x="191" y="46" width="18" height="4"/>' +
-      bld([[0, 46, 54], [46, 34, 72], [80, 50, 60], [300, 40, 64], [340, 30, 80], [370, 30, 56]]) + '<path d="M0 196l23-14 23 14zM300 186l20-12 20 12z"/>'); } },
-  { id: "barcelona", n: "BARCELONA", sx: 22, by: 30, sw: 36, z: -200, o: 0.6, d: "-7s", fn: function () {
-    var t = ""; [[130, 16, 130], [150, 16, 150], [170, 16, 170], [190, 20, 200], [214, 16, 170], [234, 16, 150], [254, 16, 130]].forEach(function (b) { var cx = b[0] + b[1] / 2; t += '<rect x="' + b[0] + '" y="' + (250 - b[2]) + '" width="' + b[1] + '" height="' + b[2] + '"/><path d="M' + b[0] + " " + (250 - b[2]) + "L" + cx + " " + (250 - b[2] - 26) + "L" + (b[0] + b[1]) + " " + (250 - b[2]) + 'Z"/><circle cx="' + cx + '" cy="' + (250 - b[2] - 30) + '" r="3.5" stroke="none"/>'; });
-    return svg(t + '<rect x="110" y="180" width="180" height="70"/><rect x="330" y="120" width="26" height="130" rx="13"/>'); } }
-];
+var PINS = [["NUEVA YORK", 31, 26.5], ["LONDRES", 49.7, 20], ["PARÍS", 50.8, 22.3], ["BARCELONA", 50.5, 26.4], ["ROMA", 53.7, 25.7], ["TOKIO", 84.1, 30.4], ["SÍDNEY", 86.8, 67.6], ["RÍO", 38.5, 58.1]];
 function cityHTML() {
   var clouds = [["8%", "14%", "30vw", "-300px", "36s"], ["58%", "8%", "36vw", "-560px", "46s"], ["30%", "26%", "26vw", "-120px", "30s"]].map(function (c) { return '<i class="cloud" style="--x:' + c[0] + ";--y:" + c[1] + ";--w:" + c[2] + ";--z:" + c[3] + ";--d:" + c[4] + '"></i>'; }).join("");
-  var arc = '<svg class="arc" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path id="fp" d="M40 430C220 130 520 60 720 240S930 330 980 150"/>' +
-    (reduce.matches ? "" : '<path class="jet" d="M-9 -4L9 0-9 4-5 0z" stroke="none"><animateMotion dur="26s" repeatCount="indefinite" rotate="auto"><mpath href="#fp"/></animateMotion></path>') + "</svg>";
-  return '<div class="floor"></div>' + clouds + CITIES.map(function (c) { return '<div class="cp" data-c="' + c.id + '" style="--o:' + c.o + ";--d:" + c.d + '">' + c.fn() + '<span class="cl mono">' + c.n + "</span></div>"; }).join("") + arc;
+  var pins = PINS.map(function (p, i) { return '<i class="pin" style="left:' + p[1] + "%;top:" + p[2] + "%;--d:" + (i * 0.7).toFixed(1) + 's"><b></b><span class="mono">' + p[0] + "</span></i>"; }).join("");
+  var arcs = '<svg class="arc" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path id="fp" d="M310 132Q410 40 508 111Q690 20 841 152"/><path d="M505 132Q420 230 385 290"/><path d="M841 152Q900 250 868 338"/>' +
+    (reduce.matches ? "" : '<path class="jet" d="M-9 -4L9 0-9 4-5 0z"><animateMotion dur="26s" repeatCount="indefinite" rotate="auto"><mpath href="#fp"/></animateMotion></path>') + "</svg>";
+  return clouds + '<div class="mapw"><div class="mapimg back"></div><div class="mapimg"></div>' + arcs + pins + "</div>";
 }
 function dustHTML(n) {
   var h = ""; for (var i = 0; i < n; i++) {
@@ -569,13 +544,9 @@ function loop() {
   raf = (Math.abs(P.tx - P.x) > 0.001 || Math.abs(P.ty - P.y) > 0.001) ? requestAnimationFrame(loop) : 0;
 }
 function fit() {
-  var W = innerWidth, H = innerHeight, Pz = 1200, mob = W < 700, k = mob ? 1.7 : 1;
+  var W = innerWidth, H = innerHeight, mob = W < 700;
   sc.style.setProperty("--aw", Math.round(Math.min(W * (mob ? 0.74 : 0.5), H * 0.74 / 1.32, 560)) + "px");
-  $$(".cp", sc).forEach(function (el, i) {
-    var c = CITIES[i], s = (Pz - c.z) / Pz, pw = c.sw * k * W / 100 * s, ph = pw * 0.65, x = c.sx * W / 100 * s, y = c.by * H / 100 * s - ph / 2;
-    el.style.width = pw.toFixed(0) + "px";
-    el.style.transform = "translate3d(calc(-50% + " + x.toFixed(0) + "px),calc(-50% + " + y.toFixed(0) + "px)," + c.z + "px)";
-  });
+  sc.style.setProperty("--mw", Math.round(Math.max(W * 1.25, H * 1.15)) + "px");
 }
 function buildScene() {
   sc = document.createElement("div"); sc.id = "scene"; sc.setAttribute("aria-hidden", "true");
