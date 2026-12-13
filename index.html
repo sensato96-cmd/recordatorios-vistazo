@@ -435,7 +435,7 @@ function load(){
   return {items:[],filter:"all",sort:"prio",theme:th,sigs:{}};
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-function save(){saveLocal();queuePush();}
+function save(){saveLocal();queuePush();document.dispatchEvent(new CustomEvent("vistazo:items"));}
 var state=load(),npr="media",lastAdded=null,sumT,rT;
 var find=function(id){return state.items.filter(function(x){return x.id===id;})[0];};
 
@@ -653,7 +653,7 @@ function counts(){
     $("[data-count]",s).textContent=l.filter(function(x){return !x.done;}).length+" pendientes de "+l.length;
   });
 }
-function renderAll(anim){renderSummary(anim);renderList(anim);}
+function renderAll(anim){renderSummary(anim);renderList(anim);document.dispatchEvent(new CustomEvent("vistazo:items"));}
 function setOpen(el,open){
   el.classList.remove("in","out");
   if(open){el.hidden=false;if(!reduce.matches)el.classList.add("in");}
@@ -983,6 +983,10 @@ syncCtl();mark($("#npr"),"p",npr);renderAll(true);initSync();
 window.VISTAZO={
   get sb(){return sb;},
   get user(){return user;},
+  items:function(){
+    return state.items.map(function(x){return {id:x.id,title:x.title,date:x.date||"",time:x.time||"",prio:x.prio,cat:x.cat,done:!!x.done,subs:(x.subs||[]).map(function(s){return s.t;})};});
+  },
+  toggle:function(id){var it=find(id);if(!it)return false;it.done=!it.done;save();renderAll(false);return true;},
   addReminders:function(list){
     var n=0;
     (list||[]).forEach(function(r){
@@ -995,8 +999,12 @@ window.VISTAZO={
     return n;
   }
 };
+
 })();
 </script>
 <script src="./viajes.js"></script>
+<script src="./destinos.js"></script>
+<script src="./calendario.js"></script>
+<script src="./proyectos.js"></script>
 </body>
 </html>

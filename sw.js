@@ -1,5 +1,5 @@
-var VERSION = "vistazo-v4";
-var SHELL = ["./", "./index.html", "./manifest.json", "./viajes.css", "./viajes.js", "./viajes-mapa.webp"];
+var VERSION = "vistazo-v6";
+var SHELL = ["./", "./index.html", "./manifest.json", "./viajes.css", "./viajes.js", "./destinos.js", "./calendario.js", "./proyectos.js", "./viajes-mapa.jpeg"];
 var STATIC_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", function (e) {

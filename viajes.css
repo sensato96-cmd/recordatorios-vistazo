@@ -3,10 +3,10 @@
 /* ---------- Selector de sección ---------- */
 .vwrap{display:flex;justify-content:center;margin:-6px 0 20px}
 .vwrap .seg button{padding:8px 20px;font-size:14px}
-#trips{display:none}
-#app.v-trips>:not(header):not(#vwrap):not(#trips):not(#authp){display:none!important}
-#app.v-trips #trips{display:block}
-#app.v-trips .ring{display:none}
+.vsec{display:none}
+#app:not([data-v="rec"])>:not(header):not(#vwrap):not(#authp):not(.vsec){display:none!important}
+#app[data-v="trips"]>#trips,#app[data-v="cal"]>#calv,#app[data-v="proj"]>#projv{display:block}
+#app:not([data-v="rec"]) .ring{display:none}
 
 /* ---------- Resumen y formulario ---------- */
 .tsum h2{margin-bottom:2px}
@@ -118,8 +118,8 @@ body.has3d .orbit{display:none}
 .al-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.28em .2em;width:92%;font-size:1em}
 .al-grid b{font-weight:400;font-size:.8em;letter-spacing:.12em;opacity:.7;border-bottom:1px solid color-mix(in srgb,var(--ink-a) 40%,transparent);padding-bottom:.2em}
 .al-grid span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%}
-.al-grid .sun{color:var(--red-a)}
-.al-grid .now{border:2px solid var(--red-a);color:var(--red-a);font-weight:700;transform:rotate(-6deg)}
+.al-grid .al-sun{color:var(--red-a)}
+.al-grid .al-now{border:2px solid var(--red-a);color:var(--red-a);font-weight:700;transform:rotate(-6deg)}
 .al-prov{margin-top:auto;padding-top:.6em;font-size:1em;font-style:italic;opacity:.88}
 .al-seal{position:absolute;right:-1.6em;bottom:12%;width:5.4em;height:5.4em;display:grid;place-items:center;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#c4402f,#7d1c12 72%);color:#f1cbbd;font:700 2.2em/1 'IM Fell English',Georgia,serif;transform:translateZ(50px);
@@ -135,7 +135,7 @@ body.has3d .orbit{display:none}
 .mapw{--tilt:48deg;position:absolute;left:50%;top:56%;width:var(--mw,1400px);height:calc(var(--mw,1400px)/2);margin:calc(var(--mw,1400px)/-4) 0 0 calc(var(--mw,1400px)/-2);
   transform-style:preserve-3d;transform:translateZ(-240px) rotateX(var(--tilt)) rotateZ(-3deg);animation:mapd 22s ease-in-out infinite alternate}
 @keyframes mapd{to{transform:translateZ(-190px) rotateX(var(--tilt)) rotateZ(-1deg) translateY(-1.5%)}}
-.mapimg{position:absolute;inset:0;border-radius:20px;background:url(./viajes-mapa.webp) center/100% 100% no-repeat;opacity:.9;
+.mapimg{position:absolute;inset:0;border-radius:20px;background:url(./viajes-mapa.jpeg) center/100% 100% no-repeat;opacity:.9;
   -webkit-mask-image:radial-gradient(ellipse 64% 68% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 64% 68% at 50% 50%,#000 58%,transparent 100%)}
 :root[data-theme="light"] .mapimg{opacity:.62}
 .mapimg.back{transform:translateZ(-70px) scale(1.06);filter:blur(10px);opacity:.45}
@@ -157,6 +157,106 @@ body.has3d .orbit{display:none}
   .pin span{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .stage,.alm,.al-leaf,.dust,.mapw,.pin b::before,.cloud,.arc path{animation:none!important;transition:none}
+  .stage,.alm,.al-leaf,.dust,.gcar,.gtool svg,.mapw,.pin b::before,.cloud,.arc path{animation:none!important;transition:none}
   .tc-detail.in{animation:none}
 }
+
+/* ---------- Tiempo y cambio de moneda ---------- */
+.tbar-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tbar-r .ghost{border:1px solid var(--line);padding:6px 12px;font-size:12px}
+.tc-info{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 12px 58px;font-size:12px;color:var(--ink2)}
+.tc-info:empty{display:none}
+.tc-info b{font-weight:600;color:var(--ink)}
+.tinfo:empty{display:none}
+.tinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.tbox{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--field)}
+.tbox h4{margin:0 0 8px;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.wxrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.wxd{flex:0 0 auto;min-width:58px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);text-align:center;font-size:11px;color:var(--ink2)}
+.wxd i{display:block;font-style:normal;font-size:18px;line-height:1.3}
+.wxd b{display:block;color:var(--ink);font:600 12px var(--mono)}
+.tbox p{margin:6px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.fxrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.fxrow label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font:600 12px var(--mono);color:var(--ink2)}
+.fxrow .field{flex:1;min-width:0;width:100%}
+
+/* ---------- Chinchetas de tus viajes reales ---------- */
+.mapw.has-real .demo{opacity:0;visibility:hidden}
+.reallayer{position:absolute;inset:0;transform-style:preserve-3d}
+.pin.real b::before{background:var(--sec);box-shadow:0 0 0 3px rgba(255,255,255,.4),0 0 18px 5px var(--sec)}
+.pin.real[data-s="reservado"] b::before{background:var(--acc);box-shadow:0 0 0 3px rgba(255,255,255,.4),0 0 18px 5px var(--acc)}
+.pin.real[data-s="sonado"] b::before{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 0 14px 3px rgba(255,255,255,.6)}
+.pin.real[data-s="hecho"]{opacity:.55}
+.pin.real.next b{height:clamp(40px,6vw,76px)}
+.pin.real.next span{bottom:clamp(40px,6vw,76px);font-weight:700}
+.pin.real.next b::before{width:15px;height:15px;margin-left:-7.5px;top:-7px}
+
+/* ---------- Calendario mensual ---------- */
+.calh{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.calt{flex:1;margin:0;text-align:center;text-transform:capitalize;font:400 clamp(1.6rem,5.5vw,2.3rem)/1 'IM Fell English',Georgia,'Times New Roman',serif;letter-spacing:.02em}
+.cbtn{flex:0 0 auto;min-width:40px;height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--field);display:inline-grid;place-items:center;font:600 12px var(--mono);color:var(--ink)}
+.cbtn:hover{border-color:var(--ink)}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:10px;margin-bottom:14px;border-radius:24px;border:1px solid var(--gline);
+  background:linear-gradient(color-mix(in srgb,#d8bf8c 10%,transparent),color-mix(in srgb,#d8bf8c 5%,transparent)),var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px 0 var(--hl),0 18px 34px -26px var(--shadow)}
+.cl-wd{padding:4px 0 8px;text-align:center;font:400 12px 'IM Fell English',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);border-bottom:1px solid var(--line);margin-bottom:4px}
+.cl-wd.cl-sun{color:#c0392b}
+.cl-day{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:6px 2px 18px;border:1px solid transparent;border-radius:12px;color:var(--ink);font:inherit;transition:background var(--t-fast),border-color var(--t-fast)}
+.cl-day:hover{background:var(--field)}
+.cl-day.is-other{opacity:.36}
+.cl-day.is-sel{background:var(--field);border-color:var(--ink)}
+.cl-n{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;font:600 13px var(--mono)}
+.cl-day.cl-sun .cl-n{color:#c0392b}
+.cl-day.is-today .cl-n{background:var(--acc);color:var(--onacc)}
+.cl-dots{display:flex;gap:3px;align-items:center;min-height:8px;font:600 9px var(--mono);color:var(--ink2)}
+.cl-dots i{width:6px;height:6px;border-radius:50%;background:var(--ink2)}
+.cl-dots i.p3{background:var(--acc)}
+.cl-dots i.p2{background:var(--acc2)}
+.cl-dots i.done{background:transparent;border:1px solid var(--ink2)}
+.cl-band{position:absolute;left:0;right:0;bottom:3px;height:13px;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 9px/13px var(--mono);color:var(--bg);background:var(--sec);opacity:.92;text-align:left}
+.cl-band[data-s="reservado"]{background:var(--acc)}
+.cl-band[data-s="sonado"]{background:var(--ink2)}
+.cl-band[data-s="hecho"]{opacity:.5}
+.cl-day.is-ts .cl-band{border-radius:7px 0 0 7px;margin-left:3px}
+.cl-day.is-te .cl-band{border-radius:0 7px 7px 0;margin-right:3px}
+.cl-day.is-ts.is-te .cl-band{border-radius:7px}
+.cday h3{margin:0 0 10px;font:400 1.35rem/1.2 'IM Fell English',Georgia,serif}
+.cday .ti .cl-cat{font:500 11px var(--mono);font-style:normal;color:var(--ink2)}
+.cday .ti time{font:500 12px var(--mono);color:var(--ink2)}
+.cday .tnote{margin:4px 0}
+.ctrip{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--sec-t);font-size:13px}
+.cday .tadd-row{margin-top:12px}
+@media (max-width:640px){
+  .tc-info{padding-left:0}
+  .cl-day{min-height:54px;padding-bottom:16px}
+  .cl-band{font-size:8px}
+}
+
+/* ---------- Selector de sección con 4 pestañas ---------- */
+.vwrap .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+@media (max-width:520px){.vwrap .seg button{padding:8px 11px;font-size:13px}}
+
+/* ---------- Proyectos de coches ---------- */
+.pj-chip[data-s="en_curso"]{color:var(--onacc);background:var(--acc);border-color:transparent}
+.pj-chip[data-s="pendiente"]{color:var(--ink);background:var(--sec-t);border-color:transparent}
+.pj-chip[data-s="idea"]{color:var(--ink2)}
+.pj-chip[data-s="hecho"]{opacity:.6}
+.pj-cost{font:700 1.25rem/1 'Doto',var(--mono),monospace;letter-spacing:.02em;white-space:nowrap}
+.tcard[data-st="hecho"] .pj-cost{opacity:.55}
+.pj-cars{margin:0 0 14px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+
+/* Garaje: plano técnico en 3D */
+.gfloor{position:absolute;left:-60%;width:220%;top:58%;height:230%;transform-origin:50% 0;transform:rotateX(80deg);
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--sec) 34%,transparent) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--sec) 34%,transparent) 0 1px,transparent 1px 80px);
+  -webkit-mask-image:linear-gradient(transparent,#000 16%,transparent 84%);mask-image:linear-gradient(transparent,#000 16%,transparent 84%)}
+.gcar{--gw:min(86vw,1150px);position:absolute;left:50%;top:46%;width:var(--gw);color:var(--sec);
+  transform:translate3d(-50%,-50%,-280px) rotateY(-14deg);animation:gcar 18s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--sec) 40%,transparent))}
+.gcar svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;opacity:.55}
+.gcar svg *{vector-effect:non-scaling-stroke}
+.gcar .dim{stroke-dasharray:4 5;opacity:.7}
+.gcar text{fill:currentColor;stroke:none;font:500 11px var(--mono);letter-spacing:.1em}
+@keyframes gcar{to{transform:translate3d(-50%,-52%,-220px) rotateY(-6deg)}}
+.gtool{position:absolute;left:var(--x);top:var(--y);width:var(--s);transform:translateZ(var(--z));color:var(--ink);opacity:.22}
+.gtool svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.2;animation:gspin var(--d,60s) linear infinite}
+.gtool.wr svg{animation:none;transform:rotate(var(--r));stroke-width:.7}
+@keyframes gspin{to{transform:rotate(calc(360deg*var(--dir,1)))}}

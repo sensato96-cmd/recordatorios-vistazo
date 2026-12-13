@@ -28,8 +28,13 @@ var diff = function (s, from) { return Math.round((dt(s) - dt(from || today)) / 
 var nf = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 var CHK = '<span class="ckf"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.5 8.5l3 3 6-7"/></svg>';
 var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+function slug(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'viaje'; }
 function nudge(el) { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); el.focus(); }
 function mark(el, key, val) { $$("button", el).forEach(function (b) { b.setAttribute("aria-pressed", b.dataset[key] === val); }); }
+
+/* ===== Bus de eventos para los módulos destinos.js y calendario.js ===== */
+var BUS = {};
+function emit(n, a) { (BUS[n] || []).forEach(function (f) { try { f(a); } catch (e) {} }); }
 
 /* ===== Modelo y almacenamiento ===== */
 function norm(t) {
@@ -65,7 +70,7 @@ var pushT, busy = false, again = false, hadUser = false, lastPull = 0;
 function stat(k) { var el = $("#tsync"); if (!el) return; el.dataset.s = k; $("span", el).textContent = STAT[k]; }
 function row(t) { return { id: t.id, user_id: V.user.id, dest: t.dest, start_date: t.start || null, end_date: t.end || null, status: t.status, budget: t.budget == null ? null : t.budget, notes: t.notes || "", items: t.items, expenses: t.exp, reminded: !!t.reminded }; }
 function from(r) { return norm({ id: r.id, dest: r.dest, start: r.start_date || "", end: r.end_date || "", status: r.status, budget: r.budget == null ? null : Number(r.budget), notes: r.notes || "", items: r.items, exp: r.expenses, reminded: r.reminded }); }
-function persist() { saveLocal(); queue(); }
+function persist() { saveLocal(); queue(); emit("trips"); }
 function queue() { if (!V.sb || !V.user) return; stat(navigator.onLine ? "saving" : "off"); clearTimeout(pushT); pushT = setTimeout(push, 700); }
 async function push() {
   var sb = V.sb;
@@ -181,7 +186,7 @@ function topHTML(t) {
   var c = countdown(t), open = UI.open === t.id;
   return '<button class="tc-head" type="button" data-act="open" aria-expanded="' + open + '"><span class="tc-ico">' + PIN + '</span>' +
     '<span><b class="tc-dest">' + esc(t.dest) + '</b><span class="tc-meta mono">' + esc(range(t)) + '</span></span>' +
-    '<span class="tc-right"><span class="tc-chip" data-s="' + t.status + '">' + STL[t.status] + '</span><span class="tc-cd"><b class="tc-n">' + esc(c.n) + '</b><small class="mono">' + esc(c.u) + "</small></span></span></button>" + barsHTML(t);
+    '<span class="tc-right"><span class="tc-chip" data-s="' + t.status + '">' + STL[t.status] + '</span><span class="tc-cd"><b class="tc-n">' + esc(c.n) + '</b><small class="mono">' + esc(c.u) + "</small></span></span></button>" + barsHTML(t) + '<div class="tc-info mono" aria-live="polite"></div>';
 }
 function itemLi(x, act) {
   return '<li class="ti' + (x.done ? " done" : "") + '" data-iid="' + esc(x.id) + '"><button class="chk sm" type="button" data-act="titem" role="checkbox" aria-checked="' + !!x.done + '" aria-label="Marcar">' + CHK + "</button><span>" + esc(x.t) + '</span><button class="del" type="button" data-act="ditem" aria-label="Quitar">×</button></li>';
@@ -189,7 +194,7 @@ function itemLi(x, act) {
 function tabDatos(t) {
   var opts = ST.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === t.status ? " selected" : "") + ">" + s[1] + "</option>"; }).join("");
   var n = plan(t).length;
-  return '<div class="tgrid">' +
+  return '<div class="tinfo"></div><div class="tgrid">' +
     '<label class="tl">Destino<input class="field" data-f="dest" maxlength="200" value="' + esc(t.dest) + '"></label>' +
     '<label class="tl">Salida<input class="field mono" type="date" data-f="start" value="' + esc(t.start) + '"></label>' +
     '<label class="tl">Vuelta<input class="field mono" type="date" data-f="end" value="' + esc(t.end) + '"></label>' +
@@ -199,6 +204,7 @@ function tabDatos(t) {
     '<div class="tact">' +
     (t.reminded ? '<span class="tnote">Recordatorios del viaje creados.</span>' : (t.start ? '<button class="ghost mono" type="button" data-act="remind">Crear recordatorios del viaje' + (n ? " (" + n + ")" : "") + "</button>" : '<span class="tnote">Añade una fecha de salida para crear los recordatorios automáticos.</span>')) +
     (t.status !== "hecho" ? '<button class="ghost mono" type="button" data-act="done">Marcar como hecho</button>' : "") +
+    (t.start ? '<button class="ghost mono" type="button" data-act="ics">Añadir al calendario (.ics)</button>' : "") +
     '<button class="ghost mono" type="button" data-act="deltrip">Eliminar viaje</button></div>';
 }
 function tabList(t, g) {
@@ -243,8 +249,9 @@ function renderCard(id, focus, fresh) {
   if (fresh && !reduce.matches) $(".tc-detail", n).classList.add("in");
   old.replaceWith(n);
   if (focus) { var f = $(focus, n); if (f) f.focus(); }
+  emit("dom");
 }
-function patchTop(id) { var t = get(id), c = $('.tcard[data-id="' + id + '"]'); if (t && c) { c.dataset.st = t.status; $(".tc-top", c).innerHTML = topHTML(t); } }
+function patchTop(id) { var t = get(id), c = $('.tcard[data-id="' + id + '"]'); if (t && c) { c.dataset.st = t.status; $(".tc-top", c).innerHTML = topHTML(t); emit("dom"); } }
 function vis(t) {
   var f = S.filter, past = t.start && diff(t.end || t.start) < 0;
   if (f === "prox") return t.status !== "hecho" && !past && !!t.start;
@@ -267,6 +274,7 @@ function renderTrips() {
   renderSummary();
   var list = S.items.filter(vis).sort(cmp);
   $("#tlist").innerHTML = list.map(function (t, i) { return cardHTML(t, i, true); }).join("") || '<p class="empty">' + (S.items.length ? "Nada coincide con este filtro." : "Todavía no hay viajes. Añade el primero arriba.") + "</p>";
+  emit("dom"); emit("trips");
 }
 
 /* ===== Eventos ===== */
@@ -298,7 +306,7 @@ function build() {
   vw.innerHTML = '<div class="seg" id="vseg" role="group" aria-label="Sección"><button type="button" data-v="rec" aria-pressed="true">Recordatorios</button><button type="button" data-v="trips" aria-pressed="false">Viajes</button></div>';
   $("#app > header").after(vw);
   var tr = document.createElement("section");
-  tr.id = "trips"; tr.setAttribute("aria-label", "Viajes");
+  tr.id = "trips"; tr.className = "vsec"; tr.setAttribute("aria-label", "Viajes");
   tr.innerHTML =
     '<section class="glance tsum" aria-labelledby="tsum-h"><h2 id="tsum-h">Tus viajes</h2><p class="gs" id="tsum-p"></p></section>' +
     '<section class="compose tcomp" aria-label="Nuevo viaje"><input class="ntitle" id="tdest" placeholder="¿A dónde quieres ir? (ciudad o país)" autocomplete="off" maxlength="200" aria-label="Destino">' +
@@ -310,7 +318,7 @@ function build() {
     '<button class="btn" id="tadd" type="button" style="margin-left:0">Añadir viaje</button></div>' +
     '<p class="vstat mono tmsg" id="tmsg" role="status" aria-live="polite" hidden><i></i><span></span></p></section>' +
     '<div class="tbar"><div class="seg" id="tflt" role="group" aria-label="Filtrar viajes"><button type="button" data-f="all">Todos</button><button type="button" data-f="prox">Próximos</button><button type="button" data-f="sono">Soñados</button><button type="button" data-f="hecho">Hechos</button></div>' +
-    '<span class="sync mono" id="tsync" data-s="local" role="status"><i></i><span>Modo local</span></span></div>' +
+    '<span class="tbar-r"><button class="ghost mono" id="tics" type="button">Exportar .ics</button><span class="sync mono" id="tsync" data-s="local" role="status"><i></i><span>Modo local</span></span></span></div>' +
     '<main id="tlist"></main>';
   $("#none").after(tr);
 
@@ -336,6 +344,11 @@ function build() {
     $("#tdest").focus();
   }
   $("#tadd").addEventListener("click", addTrip);
+  $("#tics").addEventListener("click", function () {
+    var l = S.items.filter(function (t) { return t.start; });
+    if (!l.length) { msg("err", "Añade fecha de salida a algún viaje para exportarlo al calendario."); return; }
+    if (window.VCAL) window.VCAL.exportTrips(l, "viajes-vistazo");
+  });
   $("#tdest").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addTrip(); } else if (e.key === "Escape") { e.target.value = ""; e.target.blur(); } });
   V.autoRemind = function () { return auto; };
 
@@ -362,6 +375,7 @@ function build() {
       (PRESET[UI.tab] || []).forEach(function (p) { if (have.indexOf(p.toLowerCase()) < 0) addItem(t, UI.tab, p); });
       persist(); renderCard(t.id);
     } else if (act === "remind") { remindNow(t); renderCard(t.id); }
+    else if (act === "ics") { if (window.VCAL) window.VCAL.exportTrips([t], "viaje-" + slug(t.dest)); }
     else if (act === "done") { t.status = "hecho"; persist(); renderCard(t.id); renderSummary(); }
     else if (act === "deltrip") {
       if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "¿Seguro? Pulsa de nuevo"; setTimeout(function () { if (b.isConnected) { delete b.dataset.arm; b.textContent = "Eliminar viaje"; } }, 3500); return; }
@@ -517,7 +531,7 @@ function almHTML() {
   var doy = Math.floor((d - new Date(y, 0, 0)) / 864e5), g = "";
   ["L", "M", "X", "J", "V", "S", "D"].forEach(function (x) { g += "<b>" + x + "</b>"; });
   for (var i = 0; i < off; i++) g += "<span></span>";
-  for (var k = 1; k <= n; k++) { var wd = (off + k - 1) % 7; g += '<span class="' + (k === d.getDate() ? "now" : wd === 6 ? "sun" : "") + '">' + k + "</span>"; }
+  for (var k = 1; k <= n; k++) { var wd = (off + k - 1) % 7; g += '<span class="' + (k === d.getDate() ? "al-now" : wd === 6 ? "al-sun" : "") + '">' + k + "</span>"; }
   return '<div class="alm" id="alm" data-day="' + iso(d) + '"><div class="al-back"></div><div class="al-pg" style="--i:0"></div><div class="al-pg" style="--i:1"></div><div class="al-pg" style="--i:2"></div><div class="al-pg" style="--i:3"></div><div class="al-top"></div>' +
     '<div class="al-sheet"><div class="al-frame"><div class="al-kick">Almanaque · Año ' + y + '</div><div class="al-month">' + MES[m] + '</div><div class="al-day">' + d.getDate() + '</div><div class="al-wd">' + DIA[d.getDay()] + '</div><div class="al-orn">✦ ✦ ✦</div><div class="al-grid">' + g + '</div><div class="al-prov">' + REFRANES[doy % REFRANES.length] + "</div></div></div>" +
     '<div class="al-seal">A</div><div class="al-leaf l1"></div><div class="al-leaf l2"></div></div>';
@@ -525,8 +539,8 @@ function almHTML() {
 var PINS = [["NUEVA YORK", 31, 26.5], ["LONDRES", 49.7, 20], ["PARÍS", 50.8, 22.3], ["BARCELONA", 50.5, 26.4], ["ROMA", 53.7, 25.7], ["TOKIO", 84.1, 30.4], ["SÍDNEY", 86.8, 67.6], ["RÍO", 38.5, 58.1]];
 function cityHTML() {
   var clouds = [["8%", "14%", "30vw", "-300px", "36s"], ["58%", "8%", "36vw", "-560px", "46s"], ["30%", "26%", "26vw", "-120px", "30s"]].map(function (c) { return '<i class="cloud" style="--x:' + c[0] + ";--y:" + c[1] + ";--w:" + c[2] + ";--z:" + c[3] + ";--d:" + c[4] + '"></i>'; }).join("");
-  var pins = PINS.map(function (p, i) { return '<i class="pin" style="left:' + p[1] + "%;top:" + p[2] + "%;--d:" + (i * 0.7).toFixed(1) + 's"><b></b><span class="mono">' + p[0] + "</span></i>"; }).join("");
-  var arcs = '<svg class="arc" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path id="fp" d="M310 132Q410 40 508 111Q690 20 841 152"/><path d="M505 132Q420 230 385 290"/><path d="M841 152Q900 250 868 338"/>' +
+  var pins = PINS.map(function (p, i) { return '<i class="pin demo" style="left:' + p[1] + "%;top:" + p[2] + "%;--d:" + (i * 0.7).toFixed(1) + 's"><b></b><span class="mono">' + p[0] + "</span></i>"; }).join("");
+  var arcs = '<svg class="arc demo" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path id="fp" d="M310 132Q410 40 508 111Q690 20 841 152"/><path d="M505 132Q420 230 385 290"/><path d="M841 152Q900 250 868 338"/>' +
     (reduce.matches ? "" : '<path class="jet" d="M-9 -4L9 0-9 4-5 0z"><animateMotion dur="26s" repeatCount="indefinite" rotate="auto"><mpath href="#fp"/></animateMotion></path>') + "</svg>";
   return clouds + '<div class="mapw"><div class="mapimg back"></div><div class="mapimg"></div>' + arcs + pins + "</div>";
 }
@@ -578,27 +592,55 @@ function refreshAlm() {
   renderTrips();
 }
 
-/* ===== Cambio de sección ===== */
-var VIEW = "rec";
-function setView(v, instant, fromUser) {
-  var trips = v === "trips";
-  VIEW = trips ? "trips" : "rec";
-  $("#app").classList.toggle("v-trips", trips);
-  document.body.setAttribute("data-view", VIEW);
-  mark($("#vseg"), "v", VIEW);
-  var h = $("#app h1"); if (h) h.textContent = trips ? "Viajes" : "Recordatorios";
-  document.title = trips ? "Viajes · Vistazo" : "Recordatorios: vistazo de hoy";
-  showStage(trips ? "trips" : "rec", instant);
-  try { localStorage.setItem(VKEY, VIEW); } catch (e) {}
-  try { history.replaceState(null, "", trips ? "#viajes" : location.pathname + location.search); } catch (e) {}
-  if (fromUser) window.scrollTo(0, 0);
+/* ===== Cambio de sección (registro de vistas) ===== */
+var VIEW = "rec", wantView = "";
+var VIEWS = {
+  rec: { h1: "Recordatorios", title: "Recordatorios: vistazo de hoy", stage: "rec", hash: "" },
+  trips: { h1: "Viajes", title: "Viajes · Vistazo", stage: "trips", hash: "viajes" }
+};
+function registerView(id, def, label) {
+  VIEWS[id] = def;
+  var b = document.createElement("button");
+  b.type = "button"; b.dataset.v = id; b.setAttribute("aria-pressed", "false"); b.textContent = label;
+  var vs = $("#vseg"), tb = $('[data-v="trips"]', vs);
+  vs.insertBefore(b, tb);
+  if (wantView === id) setView(id, true);
 }
+function viewFromHash() {
+  var h = location.hash.replace("#", "");
+  for (var k in VIEWS) if (VIEWS[k].hash && VIEWS[k].hash === h) return k;
+  return "";
+}
+function setView(v, instant, fromUser) {
+  if (!VIEWS[v]) v = "rec";
+  var def = VIEWS[v];
+  VIEW = v;
+  $("#app").setAttribute("data-v", v);
+  document.body.setAttribute("data-view", v);
+  mark($("#vseg"), "v", v);
+  var h = $("#app h1"); if (h) h.textContent = def.h1;
+  document.title = def.title;
+  showStage(def.stage, instant);
+  try { localStorage.setItem(VKEY, v); } catch (e) {}
+  try { history.replaceState(null, "", def.hash ? "#" + def.hash : location.pathname + location.search); } catch (e) {}
+  if (fromUser) window.scrollTo(0, 0);
+  if (def.onShow) def.onShow();
+  emit("view", v);
+}
+window.VIAJES = {
+  list: function () { return S.items.slice(); },
+  get: get,
+  on: function (n, f) { (BUS[n] = BUS[n] || []).push(f); },
+  registerView: registerView,
+  setView: function (v) { setView(v, false, true); },
+  fd: fd, range: range, countdown: countdown
+};
 
 /* ===== Inicio ===== */
 build();
 buildScene();
 $("#vseg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setView(b.dataset.v, false, true); });
-window.addEventListener("hashchange", function () { setView(location.hash === "#viajes" ? "trips" : "rec", false, true); });
+window.addEventListener("hashchange", function () { setView(viewFromHash() || "rec", false, true); });
 document.addEventListener("vistazo:user", onUser);
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState !== "visible") return;
@@ -607,8 +649,9 @@ document.addEventListener("visibilitychange", function () {
 });
 window.addEventListener("online", function () { if (V.user) sync(); });
 var saved = ""; try { saved = localStorage.getItem(VKEY) || ""; } catch (e) {}
+wantView = viewFromHash() || saved || "rec";
 renderTrips();
-setView(location.hash === "#viajes" ? "trips" : (saved === "trips" ? "trips" : "rec"), true);
+setView(VIEWS[wantView] ? wantView : "rec", true);
 stat("local");
 if (V.user) onUser();
 })();
