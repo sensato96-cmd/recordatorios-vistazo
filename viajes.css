@@ -246,11 +246,11 @@ body.has3d .orbit{display:none}
 .pj-cars{margin:0 0 14px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 
 /* Garaje: foto en capas con profundidad */
-.gscene{--gsw:max(112vw,calc(112vh/.6674));position:absolute;left:50%;top:50%;width:var(--gsw);height:calc(var(--gsw)*.6674);margin:calc(var(--gsw)*-.3337) 0 0 calc(var(--gsw)/-2);
+.gscene{--gsw:max(112vw,calc(112vh/.6667));position:absolute;left:50%;top:50%;width:var(--gsw);height:calc(var(--gsw)*.6667);margin:calc(var(--gsw)*-.33335) 0 0 calc(var(--gsw)/-2);
   transform-style:preserve-3d;animation:gsw 22s ease-in-out infinite alternate}
 @keyframes gsw{from{transform:rotateY(-1.4deg) rotateX(.6deg)}to{transform:rotateY(1.4deg) rotateX(-.6deg)}}
 .gy{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;transform:translateZ(calc(var(--zn)*1px)) scale(calc((1200 - var(--zn))/1200))}
 .gy-f{background-image:url(./proyectos-garaje-fondo.jpg)}
 .gy-o{background-image:url(./proyectos-garaje.jpg)}
-.gveil{position:absolute;inset:0;background:var(--bg);opacity:.1;transform:translateZ(500px)}
-:root[data-theme="light"] .gveil{opacity:.55}
+.gveil{position:absolute;inset:0;background:var(--bg);opacity:.6;transform:translateZ(500px)}
+:root[data-theme="light"] .gveil{opacity:.3}
