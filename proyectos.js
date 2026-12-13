@@ -296,34 +296,15 @@ sec.addEventListener("change", function (e) {
   if (f === "car") renderCars();
 });
 
-/* ===== Fondo de garaje 3D (plano técnico + piezas flotando) ===== */
-function gearPath(cx, cy, r, n) {
-  var ri = r * 0.78, s = Math.PI * 2 / n, d = "";
-  for (var i = 0; i < n; i++) {
-    var a = i * s, pts = [[ri, a - 0.36 * s], [r, a - 0.2 * s], [r, a + 0.2 * s], [ri, a + 0.36 * s]];
-    pts.forEach(function (p, j) { d += (i === 0 && j === 0 ? "M" : "L") + (cx + Math.cos(p[1]) * p[0]).toFixed(1) + " " + (cy + Math.sin(p[1]) * p[0]).toFixed(1); });
-  }
-  return d + "Z" + "M" + (cx + r * 0.3) + " " + cy + "a" + r * 0.3 + " " + r * 0.3 + " 0 1 0 " + (-r * 0.6) + " 0a" + r * 0.3 + " " + r * 0.3 + " 0 1 0 " + r * 0.6 + " 0";
-}
-function carSVG() {
-  var sp = ""; for (var i = 0; i < 5; i++) { var a = i * Math.PI * 2 / 5; sp += "M160 176l" + (Math.cos(a) * 22).toFixed(1) + " " + (Math.sin(a) * 22).toFixed(1) + "M480 176l" + (Math.cos(a) * 22).toFixed(1) + " " + (Math.sin(a) * 22).toFixed(1); }
-  return '<svg viewBox="0 0 640 250" aria-hidden="true" focusable="false">' +
-    '<path d="M24 168C24 150 40 142 66 138L146 122C170 92 214 68 272 66L372 66C420 68 456 90 482 120L556 130C596 136 616 150 616 168L616 176L24 176Z"/>' +
-    '<path d="M176 118C198 92 232 78 274 78L360 78C394 80 420 98 440 120Z"/><path d="M318 78L318 120M240 120L240 168M390 120L390 168M252 134h26"/>' +
-    '<path d="M112 176A48 48 0 0 1 208 176M432 176A48 48 0 0 1 528 176"/><circle cx="160" cy="176" r="40"/><circle cx="160" cy="176" r="24"/><circle cx="480" cy="176" r="40"/><circle cx="480" cy="176" r="24"/><path d="' + sp + '"/>' +
-    '<path d="M580 140L606 146L606 156L576 152ZM30 150L52 146L52 158L28 160Z"/>' +
-    '<path class="dim" d="M24 206H616M24 198v16M616 198v16M160 228H480M160 220v16M480 220v16"/><text x="320" y="200" text-anchor="middle">4 520 mm</text><text x="320" y="246" text-anchor="middle">2 700 mm</text></svg>';
-}
+/* ===== Fondo de garaje: foto en capas con profundidad 3D (2.5D) ===== */
+var GP = {"car1":[[43.47,62.12],[42.29,60.35],[39.72,58.69],[34.65,58.9],[32.36,60.35],[25.49,62.54],[24.79,63.27],[24.31,64.93],[24.31,65.97],[24.93,68.78],[25.49,69.41],[31.46,70.66],[37.71,69.3],[41.32,67.64],[42.99,65.04]],"car2":[[62.43,63.89],[61.81,62.02],[61.04,61.19],[52.71,57.96],[50.14,58.06],[40.69,62.75],[39.03,64.62],[38.61,67.74],[39.31,70.55],[39.86,71.18],[43.33,72.22],[48.96,73.05],[51.67,71.38],[55.28,69.93],[57.85,70.76],[60.14,70.34],[61.88,67.43]],"car3":[[96.25,65.76],[93.96,62.23],[92.64,60.87],[89.51,58.69],[87.08,57.65],[82.78,57.44],[79.24,58.17],[74.31,62.33],[71.67,63.27],[70.28,64.41],[69.65,65.76],[69.38,67.43],[69.31,70.66],[69.93,73.67],[72.08,76.27],[75.28,77.42],[80.83,77.63],[87.08,78.56],[89.17,77.21],[91.04,74.4],[93.61,74.4],[95.35,73.36],[95.9,72.11],[96.39,69.72]],"ceil":[[0.0,0.0],[100.0,0.0],[100.0,42.87],[77.78,45.79],[62.5,47.66],[41.67,51.82],[20.83,52.55],[0.0,52.03]],"floor":[[0.0,66.6],[29.86,67.64],[62.5,68.68],[100.0,69.93],[100.0,100.0],[0.0,100.0]]};
+function poly(a) { return "polygon(" + a.map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")"; }
 function garageHTML() {
-  var g = [[8, 10, 170, -380, 60, 1], [78, 62, 230, -150, 90, -1], [88, 8, 120, 120, 40, 1], [4, 66, 120, -40, 50, -1]].map(function (x, i) {
-    var R = 50, n = 10 + i * 2;
-    return '<div class="gtool" style="--x:' + x[0] + "%;--y:" + x[1] + "%;--s:" + x[2] + "px;--z:" + x[3] + "px;--dir:" + x[5] + ";--d:" + x[4] + 's"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + gearPath(50, 50, R, n) + '"/></svg></div>';
-  }).join("");
-  var wr = [[62, 6, 150, -60, -24], [14, 74, 130, 90, 28]].map(function (x) {
-    return '<div class="gtool wr" style="--x:' + x[0] + "%;--y:" + x[1] + "%;--s:" + x[2] + "px;--z:" + x[3] + "px;--r:" + x[4] + 'deg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></div>';
-  }).join("");
-  var dust = ""; for (var i = 0; i < 16; i++) { var r = function (a, b) { return a + Math.random() * (b - a); }; dust += '<i class="dust" style="--x:' + r(2, 98).toFixed(1) + "%;--y:" + r(4, 96).toFixed(1) + "%;--s:" + r(2, 5).toFixed(1) + "px;--z:" + Math.round(r(-200, 300)) + "px;--dx:" + r(-30, 30).toFixed(0) + "px;--dy:" + r(-50, 40).toFixed(0) + "px;--d:" + r(9, 22).toFixed(1) + 's"></i>'; }
-  return '<div class="gfloor"></div><div class="gcar">' + carSVG() + "</div>" + g + wr + dust;
+  // [imagen, recorte, profundidad en px]: la foto sin coches va detrás y cada coche flota en su propia capa
+  var L = [["f", null, -220], ["f", GP.ceil, -150], ["f", GP.floor, -90], ["o", GP.car1, -40], ["o", GP.car2, 10], ["o", GP.car3, 60]];
+  var layers = L.map(function (l) { return '<div class="gy gy-' + l[0] + '" style="--zn:' + l[2] + (l[1] ? ";clip-path:" + poly(l[1]) : "") + '"></div>'; }).join("");
+  var dust = ""; for (var i = 0; i < 12; i++) { var r = function (a, b) { return a + Math.random() * (b - a); }; dust += '<i class="dust" style="--x:' + r(2, 98).toFixed(1) + "%;--y:" + r(4, 96).toFixed(1) + "%;--s:" + r(2, 4.5).toFixed(1) + "px;--z:" + Math.round(r(-100, 300)) + "px;--dx:" + r(-30, 30).toFixed(0) + "px;--dy:" + r(-50, 40).toFixed(0) + "px;--d:" + r(9, 22).toFixed(1) + 's"></i>'; }
+  return '<div class="gscene">' + layers + '</div><div class="gveil"></div>' + dust;
 }
 (function buildGarage() {
   var sc = $("#scene"); if (!sc) return;
