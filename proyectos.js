@@ -296,20 +296,12 @@ sec.addEventListener("change", function (e) {
   if (f === "car") renderCars();
 });
 
-/* ===== Fondo de garaje: foto en capas con profundidad 3D (2.5D) ===== */
-var GP = {"orange":[[67.03,59.74],[66.87,59.13],[65.1,56.79],[62.74,55.59],[60.18,55.71],[56.93,52.7],[53.37,51.74],[48.64,51.8],[46.47,53.37],[39.46,54.81],[35.14,56.43],[31.09,58.71],[30.69,59.5],[30.33,61.6],[30.33,68.03],[31.57,71.51],[34.21,74.1],[37.7,75.42],[42.31,76.44],[43.99,76.14],[45.99,77.4],[48.36,77.7],[50.64,75.78],[51.8,71.51],[60.7,68.69],[63.1,69.11],[65.79,68.87],[66.75,66.05],[67.11,63.58]],"mc20":[[63.74,54.39],[63.58,56.49],[63.94,58.89],[65.46,60.7],[67.99,61.48],[71.75,60.7],[74.28,62.74],[76.68,62.38],[79.05,61.24],[80.13,59.8],[80.77,57.93],[80.57,54.87],[80.09,53.79],[78.29,51.98],[76.64,51.02],[74.64,50.36],[71.59,50.42],[66.51,52.7],[64.5,53.0],[63.94,53.61]],"f40":[[32.93,53.25],[32.97,54.93],[33.49,56.19],[34.05,56.85],[36.3,57.93],[40.71,57.57],[41.43,57.21],[42.63,55.95],[42.99,54.03],[42.99,51.74],[42.83,51.14],[42.27,50.54],[37.14,50.18],[34.21,51.08],[33.09,52.64]],"yel":[[41.07,51.56],[41.23,53.31],[41.67,54.15],[42.59,54.93],[44.51,55.17],[47.96,53.91],[49.0,52.52],[49.16,51.92],[49.0,50.84],[48.2,49.58],[45.95,48.5],[43.67,48.56],[42.03,49.22],[41.51,49.82]],"left":[[15.18,51.62],[15.02,52.22],[15.14,55.65],[15.58,56.67],[16.51,57.33],[18.99,57.57],[20.31,56.91],[20.91,56.25],[21.03,52.64],[20.59,51.8],[18.99,50.66],[16.79,50.36]],"floor":[[17.23,54.39],[36.06,53.19],[60.1,52.28],[84.13,54.09],[100.0,59.19],[100.0,100.0],[0.0,100.0],[0.0,75.12],[10.02,67.91]]};
-function poly(a) { return "polygon(" + a.map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")"; }
-function garageHTML() {
-  // [imagen, recorte, profundidad en px]: la foto sin coches va detrás y cada coche flota en su propia capa (más cerca = se mueve más)
-  var L = [["f", null, -240], ["f", GP.floor, -150], ["o", GP.yel, -80], ["o", GP.f40, -70], ["o", GP.left, -50], ["o", GP.mc20, 10], ["o", GP.orange, 80]];
-  var layers = L.map(function (l) { return '<div class="gy gy-' + l[0] + '" style="--zn:' + l[2] + (l[1] ? ";clip-path:" + poly(l[1]) : "") + '"></div>'; }).join("");
-  var dust = ""; for (var i = 0; i < 12; i++) { var r = function (a, b) { return a + Math.random() * (b - a); }; dust += '<i class="dust" style="--x:' + r(2, 98).toFixed(1) + "%;--y:" + r(4, 96).toFixed(1) + "%;--s:" + r(2, 4.5).toFixed(1) + "px;--z:" + Math.round(r(-100, 300)) + "px;--dx:" + r(-30, 30).toFixed(0) + "px;--dy:" + r(-50, 40).toFixed(0) + "px;--d:" + r(9, 22).toFixed(1) + 's"></i>'; }
-  return '<div class="gscene">' + layers + '</div><div class="gveil"></div>' + dust;
-}
+/* ===== Fondo de garaje: foto fija a pantalla completa ===== */
 (function buildGarage() {
   var sc = $("#scene"); if (!sc) return;
-  var st = document.createElement("div"); st.className = "stage st-garage"; st.dataset.st = "garage"; st.innerHTML = garageHTML();
-  var veil = $(".sveil", sc); sc.insertBefore(st, veil);
+  var st = document.createElement("div"); st.className = "stage st-garage"; st.dataset.st = "garage";
+  st.innerHTML = '<div class="gbg"></div><div class="gveil"></div>';
+  sc.insertBefore(st, $(".sveil", sc));
 })();
 
 /* ===== Inicio ===== */

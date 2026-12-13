@@ -1,5 +1,5 @@
-var VERSION = "vistazo-v7";
-var SHELL = ["./", "./index.html", "./manifest.json", "./viajes.css", "./viajes.js", "./destinos.js", "./calendario.js", "./proyectos.js", "./viajes-mapa.jpeg", "./proyectos-garaje.jpg", "./proyectos-garaje-fondo.jpg"];
+var VERSION = "vistazo-v8";
+var SHELL = ["./", "./index.html", "./manifest.json", "./viajes.css", "./viajes.js", "./destinos.js", "./calendario.js", "./proyectos.js", "./viajes-mapa.jpeg", "./proyectos-garaje.jpg"];
 var STATIC_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", function (e) {
