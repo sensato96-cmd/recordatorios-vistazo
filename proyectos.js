@@ -202,7 +202,7 @@ function render() {
 /* ===== Interfaz ===== */
 var sec = document.createElement("section");
 sec.id = "projv"; sec.className = "vsec"; sec.setAttribute("aria-label", "Proyectos de coches");
-sec.innerHTML =
+sec.innerHTML = '<div class="vl"><aside class="vside">' +
   '<section class="glance" aria-labelledby="pjsum-h"><h2 id="pjsum-h">Proyectos de tus coches</h2><p class="gs" id="pjsum-p"></p></section>' +
   '<section class="compose" aria-label="Nuevo proyecto"><input class="ntitle" id="pjtitle" list="pj-sug" placeholder="¿Qué quieres hacerle al coche?" autocomplete="off" maxlength="200" aria-label="Proyecto">' +
   '<div class="ctl"><input class="field" id="pjcar" list="pj-cars" placeholder="Coche (ej. Golf GTI)" autocomplete="off" maxlength="100" aria-label="Coche" style="flex:1;min-width:150px">' +
@@ -211,10 +211,10 @@ sec.innerHTML =
   '<button class="btn" id="pjadd" type="button" style="margin-left:auto">Añadir proyecto</button></div>' +
   '<p class="vstat mono tmsg" id="pjmsg" role="status" aria-live="polite" hidden><i></i><span></span></p></section>' +
   '<datalist id="pj-sug">' + SUG.map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + '</datalist><datalist id="pj-parts">' + PARTS.map(function (s) { return '<option value="' + esc(s) + '">'; }).join("") + '</datalist><datalist id="pj-cars"></datalist>' +
-  '<div class="tbar"><div class="seg" id="pjflt" role="group" aria-label="Filtrar proyectos"><button type="button" data-f="all">Todos</button><button type="button" data-f="ideas">Ideas</button><button type="button" data-f="curso">En curso</button><button type="button" data-f="hecho">Hechos</button></div>' +
+  '</aside><div class="vmain"><div class="tbar"><div class="seg" id="pjflt" role="group" aria-label="Filtrar proyectos"><button type="button" data-f="all">Todos</button><button type="button" data-f="ideas">Ideas</button><button type="button" data-f="curso">En curso</button><button type="button" data-f="hecho">Hechos</button></div>' +
   '<span class="tbar-r"><span class="sync mono" id="pjsync" data-s="local" role="status"><i></i><span>Modo local</span></span></span></div>' +
   '<div class="seg pj-cars" id="pjcars" role="group" aria-label="Filtrar por coche" hidden></div>' +
-  '<main id="pjlist"></main>';
+  '<main id="pjlist"></main></div></div>';
 var anchor = $("#calv") || $("#trips");
 anchor.after(sec);
 

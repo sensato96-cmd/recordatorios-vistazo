@@ -307,7 +307,7 @@ function build() {
   $("#app > header").after(vw);
   var tr = document.createElement("section");
   tr.id = "trips"; tr.className = "vsec"; tr.setAttribute("aria-label", "Viajes");
-  tr.innerHTML =
+  tr.innerHTML = '<div class="vl"><aside class="vside">' +
     '<section class="glance tsum" aria-labelledby="tsum-h"><h2 id="tsum-h">Tus viajes</h2><p class="gs" id="tsum-p"></p></section>' +
     '<section class="compose tcomp" aria-label="Nuevo viaje"><input class="ntitle" id="tdest" placeholder="¿A dónde quieres ir? (ciudad o país)" autocomplete="off" maxlength="200" aria-label="Destino">' +
     '<div class="ctl"><input class="field mono" id="tstart" type="date" aria-label="Salida"><input class="field mono" id="tend" type="date" aria-label="Vuelta">' +
@@ -317,9 +317,9 @@ function build() {
     '<button class="mic" id="tmic" type="button" aria-pressed="false" style="margin-left:auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg><span id="tmiclab">Dictar viaje</span></button>' +
     '<button class="btn" id="tadd" type="button" style="margin-left:0">Añadir viaje</button></div>' +
     '<p class="vstat mono tmsg" id="tmsg" role="status" aria-live="polite" hidden><i></i><span></span></p></section>' +
-    '<div class="tbar"><div class="seg" id="tflt" role="group" aria-label="Filtrar viajes"><button type="button" data-f="all">Todos</button><button type="button" data-f="prox">Próximos</button><button type="button" data-f="sono">Soñados</button><button type="button" data-f="hecho">Hechos</button></div>' +
+    '</aside><div class="vmain"><div class="tbar"><div class="seg" id="tflt" role="group" aria-label="Filtrar viajes"><button type="button" data-f="all">Todos</button><button type="button" data-f="prox">Próximos</button><button type="button" data-f="sono">Soñados</button><button type="button" data-f="hecho">Hechos</button></div>' +
     '<span class="tbar-r"><button class="ghost mono" id="tics" type="button">Exportar .ics</button><span class="sync mono" id="tsync" data-s="local" role="status"><i></i><span>Modo local</span></span></span></div>' +
-    '<main id="tlist"></main>';
+    '<main id="tlist"></main></div></div>';
   $("#none").after(tr);
 
   var auto = true, stSel = "sonado";
@@ -636,8 +636,22 @@ window.VIAJES = {
   fd: fd, range: range, countdown: countdown
 };
 
+/* ===== Diseño horizontal de la vista de recordatorios: barra lateral + contenido ===== */
+function layoutMain() {
+  var app = $("#app"), anchor = $("#kpis"), gl = $("#gt") && $("#gt").parentNode, cp = $("#ntitle") && $("#ntitle").closest(".compose");
+  if (!app || !anchor || !gl || !cp) return;
+  var lay = document.createElement("div"); lay.className = "vl vl-rec";
+  var side = document.createElement("aside"); side.className = "vside";
+  var main = document.createElement("div"); main.className = "vmain";
+  app.insertBefore(lay, anchor);
+  [cp, gl].forEach(function (n) { side.appendChild(n); });
+  ["#kpis", "#car", ".bar", "#list", "#none"].forEach(function (q) { var n = $(q, app); if (n) main.appendChild(n); });
+  lay.appendChild(side); lay.appendChild(main);
+}
+
 /* ===== Inicio ===== */
 build();
+layoutMain();
 buildScene();
 $("#vseg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setView(b.dataset.v, false, true); });
 window.addEventListener("hashchange", function () { setView(viewFromHash() || "rec", false, true); });

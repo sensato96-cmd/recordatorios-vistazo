@@ -99,11 +99,11 @@ function note(t) { var el = $("#cnote"); if (el) { el.textContent = t; el.hidden
 var now = new Date(), cur = { y: now.getFullYear(), m: now.getMonth() }, sel = iso(now), dirty = true, rT;
 var sec = document.createElement("section");
 sec.id = "calv"; sec.className = "vsec"; sec.setAttribute("aria-label", "Calendario mensual");
-sec.innerHTML = '<div class="calh"><button class="cbtn" type="button" data-c="prev" aria-label="Mes anterior">‹</button><h2 class="calt" id="calt" aria-live="polite"></h2><button class="cbtn" type="button" data-c="next" aria-label="Mes siguiente">›</button></div>' +
+sec.innerHTML = '<div class="vl vl-cal"><div class="vmain"><div class="calh"><button class="cbtn" type="button" data-c="prev" aria-label="Mes anterior">‹</button><h2 class="calt" id="calt" aria-live="polite"></h2><button class="cbtn" type="button" data-c="next" aria-label="Mes siguiente">›</button></div>' +
   '<div class="tbar"><div class="tbar-r"><button class="cbtn" type="button" data-c="today">Hoy</button><button class="cbtn" type="button" data-c="ics">Exportar .ics</button></div></div>' +
   '<p class="tnote" id="cnote" role="status" hidden></p>' +
-  '<div class="calgrid" id="cgrid" role="group" aria-label="Días del mes"></div>' +
-  '<section class="glance cday" id="cday" aria-live="polite"></section>';
+  '<div class="calgrid" id="cgrid" role="group" aria-label="Días del mes"></div></div>' +
+  '<aside class="vside"><section class="glance cday" id="cday" aria-live="polite"></section></aside></div>';
 $("#trips").after(sec);
 
 function active() { return $("#app").getAttribute("data-v") === "cal"; }

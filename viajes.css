@@ -250,3 +250,39 @@ body.has3d .orbit{display:none}
 .gbg{position:absolute;inset:0;background:url(./proyectos-garaje.jpg) center/cover no-repeat}
 .gveil{position:absolute;inset:0;background:var(--bg);opacity:.6}
 :root[data-theme="light"] .gveil{opacity:.3}
+
+/* ---------- Diseño horizontal: barra lateral + contenido en rejilla ---------- */
+.vl{display:block}
+.vside,.vmain{min-width:0}
+@media (min-width:640px) and (max-width:999px){
+  #list,#tlist,#pjlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  #list .blk,#tlist .tcard,#pjlist .tcard{margin-bottom:0}
+  #tlist .empty,#pjlist .empty{grid-column:1/-1}
+}
+@media (min-width:1000px){
+  .wrap{max-width:min(1760px,96vw);padding-left:28px;padding-right:28px}
+  .hero{margin:4px 0 14px}
+  h1{font-size:clamp(2.4rem,3.4vw,3.5rem)}
+  .vl{display:grid;grid-template-columns:minmax(330px,390px) minmax(0,1fr);gap:22px;align-items:start}
+  .vl-cal{grid-template-columns:minmax(0,1fr) minmax(320px,390px)}
+  .vside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:none;padding:2px 6px 2px 2px;margin:-2px -6px -2px -2px}
+  .vside::-webkit-scrollbar{display:none}
+  .vside>*:last-child{margin-bottom:0}
+  /* Recordatorios: "Con fecha" y "En mente" lado a lado */
+  #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+  #list .blk{margin-bottom:0}
+  /* Viajes y proyectos: tarjetas en rejilla; la que abres ocupa toda la fila */
+  #tlist,#pjlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px;align-items:start}
+  #tlist .tcard,#pjlist .tcard{margin-bottom:0}
+  #tlist .tcard:has(.tc-detail:not([hidden])),#pjlist .tcard:has(.tc-detail:not([hidden])){grid-column:1/-1}
+  #tlist .empty,#pjlist .empty{grid-column:1/-1}
+  /* Calendario más grande */
+  .cl-day{min-height:84px}
+  .calgrid{padding:12px;gap:3px}
+}
+@media (min-width:1500px){
+  .vl{grid-template-columns:minmax(360px,420px) minmax(0,1fr)}
+  .vl-cal{grid-template-columns:minmax(0,1fr) minmax(360px,420px)}
+  #tlist,#pjlist{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
+  #list{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+}
