@@ -286,3 +286,13 @@ body.has3d .orbit{display:none}
   #tlist,#pjlist{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
   #list{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
 }
+
+/* ---------- Tipografía de títulos: ancha, pesada y geométrica (en la línea de Corify) ----------
+   Archivo en su ancho máximo (125%). Para usar Corify, cambia --disp por su @font-face. */
+:root{--disp:"Archivo","Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,.tc-dest,.ct,.ntitle{font-family:var(--disp);font-stretch:125%}
+h1{font-weight:800;font-size:clamp(1.7rem,6.4vw,3.1rem);line-height:1.04;letter-spacing:-.02em}
+h2{font-weight:700;font-size:1.1rem;letter-spacing:-.01em}
+.tc-dest{font-weight:700;font-size:1.02rem;line-height:1.2;letter-spacing:-.01em}
+.ct{font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.ntitle{font-weight:700;font-size:1.1rem;letter-spacing:-.01em}
