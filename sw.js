@@ -1,4 +1,4 @@
-var VERSION = "vistazo-v9";
+var VERSION = "vistazo-v10";
 var SHELL = ["./", "./index.html", "./manifest.json", "./viajes.css", "./viajes.js", "./destinos.js", "./calendario.js", "./proyectos.js", "./diario.js", "./viajes-mapa.jpeg", "./proyectos-garaje.jpg"];
 var STATIC_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
